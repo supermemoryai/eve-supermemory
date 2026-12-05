@@ -161,7 +161,7 @@ export default defineMemory({
 set. The model cannot change caller identity, namespace routing, or capture policy at runtime.
 
 `namespacePrefix` (default `eve_agent`) starts every Supermemory v5 namespace the provider derives
-from the slot's scope. `containerTagPrefix` still works but is deprecated.
+from the slot's scope.
 
 ### Subagents and scheduled runs
 
@@ -275,10 +275,10 @@ From `0.2.1`, automatic recall and capture no longer run in child sessions and s
 Nothing already stored changes. Applications that relied on memory in those sessions set
 `captureSubagents` or `captureHeadless`; see [Subagents and scheduled runs](#subagents-and-scheduled-runs).
 
-From `0.3.0`, the prefix option is `namespacePrefix`. `containerTagPrefix` maps to it with a one-time
-deprecation warning, so the derived namespaces and stored memory stay the same. Setting both to
-different values is a configuration error. `0.3` is outside `^0.2` ranges; update the range to
-receive it.
+From `0.3.0`, the prefix option is `namespacePrefix`, and `containerTagPrefix` is removed. If you set
+`containerTagPrefix`, rename it to `namespacePrefix` with the same value; otherwise the provider uses
+the default `eve_agent` and stops seeing memory stored under your prefix. `0.3` is outside `^0.2`
+ranges; update the range to receive it.
 
 ## Development
 
