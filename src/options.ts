@@ -22,7 +22,7 @@ const namespacePrefix = z
   .string()
   .min(1)
   .max(35)
-  .regex(/^[a-zA-Z0-9_.-]+$/);
+  .regex(/^[a-zA-Z0-9_:-]+$/);
 
 let containerTagPrefixWarned = false;
 
