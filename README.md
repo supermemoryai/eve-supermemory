@@ -23,8 +23,8 @@ eve add memory/supermemory
 Supermemory v5 API. Eve is a peer dependency, so your application's Eve runtime owns the memory
 lifecycle. Set `SUPERMEMORY_API_KEY` from the [Supermemory console](https://console.supermemory.ai).
 
-Still on Eve 0.x? Pin the previous provider. npm refuses to pair 0.2 or later with Eve 0.x instead of
-installing a mismatched runtime:
+Still on the Eve 0.x framework? Pin `@supermemory/eve` 0.1.3, the last provider release for it. npm
+refuses to pair provider 0.2 or later with Eve 0.x instead of installing a mismatched runtime:
 
 ```bash
 npm install @supermemory/eve@0.1.3
