@@ -19,11 +19,11 @@ Or let Eve install the package and write the memory slot for you:
 eve add memory/supermemory
 ```
 
-`@supermemory/eve` 0.2 supports Eve 1.x, from 1.0 through the current 1.2, and uses the
+`@supermemory/eve` 0.3 supports Eve 1.x, from 1.0 through the current 1.2, and uses the
 Supermemory v5 API. Eve is a peer dependency, so your application's Eve runtime owns the memory
 lifecycle. Set `SUPERMEMORY_API_KEY` from the [Supermemory console](https://console.supermemory.ai).
 
-Still on Eve 0.x? Pin the previous provider. npm refuses to pair 0.2 with Eve 0.x instead of
+Still on Eve 0.x? Pin the previous provider. npm refuses to pair 0.2 or later with Eve 0.x instead of
 installing a mismatched runtime:
 
 ```bash
@@ -142,7 +142,7 @@ export default defineMemory({
   description: "Recall and manage durable context for the current user.",
   provider: supermemory({
     apiKey: () => process.env.SUPERMEMORY_API_KEY!,
-    containerTagPrefix: "eve_agent",
+    namespacePrefix: "eve_agent",
     autoSearch: {
       enabled: true,
     },
@@ -159,6 +159,9 @@ export default defineMemory({
 `capture.supportingContext` can replace the default definition of durable context. The existing
 `capture.entityContext` option remains an alias; `supportingContext` takes precedence if both are
 set. The model cannot change caller identity, namespace routing, or capture policy at runtime.
+
+`namespacePrefix` (default `eve_agent`) starts every Supermemory v5 namespace the provider derives
+from the slot's scope. `containerTagPrefix` still works but is deprecated.
 
 ### Subagents and scheduled runs
 
@@ -190,8 +193,8 @@ The provider tools stay available in every session, because the model calls them
 
 ## Upgrading an existing Eve 1.x installation
 
-Keep the Eve slot's `namespace`, scope resolver, and `containerTagPrefix` unchanged. The legacy
-prefix option keeps its name and default (`eve_agent`), but its values now identify v5 namespaces:
+Keep the Eve slot's `namespace`, scope resolver, and prefix unchanged. `namespacePrefix` replaces
+`containerTagPrefix` with the same default (`eve_agent`) and identifies v5 namespaces:
 `<prefix>_<opaque-scope-key>` for context and `<prefix>_extraction_<opaque-scope-key>` for sources.
 These are exactly the previous container-tag values. The provider does not move, copy, or delete
 existing data; v5 accesses the same namespace. Session and source IDs also stay unchanged.
@@ -244,7 +247,7 @@ Follow [Eve's upgrade guide](https://eve.dev/docs/guides/upgrade) for your agent
 This package is a memory provider, not an Eve extension, so it has no extension distribution
 manifest to rebuild.
 
-Keep your memory slot name, explicit namespace, trusted scope resolver, and `containerTagPrefix`
+Keep your memory slot name, explicit namespace, trusted scope resolver, and `namespacePrefix`
 unchanged. The provider derives the same storage partition, session document IDs, and source
 metadata as before; it does not rewrite or migrate stored documents.
 Eve's default namespace includes deployment identity, so changing the application root or
@@ -262,7 +265,7 @@ It needs no v26-to-v27 event conversion. Applications that archive Eve events th
 follow Eve's saved-history migration separately, retain their originals, and keep old deployments
 running for existing sessions as the upgrade guide requires.
 
-The `0.2` line is the npm `latest` release. It is outside existing `^0.1.3` and `~0.1.3` ranges, so an
+The `0.3` line is the npm `latest` release. It is outside existing `^0.1.3` and `~0.1.3` ranges, so an
 Eve 0.x application keeps resolving `0.1.3` until you upgrade Eve and the provider together.
 Applications that installed a `0.2.0` release candidate receive the current `0.2` release on their
 next update and keep their stored memory. Upgrading an agent to Eve 1.x without the matching
@@ -271,6 +274,11 @@ provider is unsupported.
 From `0.2.1`, automatic recall and capture no longer run in child sessions and scheduled runs.
 Nothing already stored changes. Applications that relied on memory in those sessions set
 `captureSubagents` or `captureHeadless`; see [Subagents and scheduled runs](#subagents-and-scheduled-runs).
+
+From `0.3.0`, the prefix option is `namespacePrefix`. `containerTagPrefix` maps to it with a one-time
+deprecation warning, so the derived namespaces and stored memory stay the same. Setting both to
+different values is a configuration error. `0.3` is outside `^0.2` ranges; update the range to
+receive it.
 
 ## Development
 

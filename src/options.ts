@@ -18,16 +18,20 @@ function isTimeZone(value: string): boolean {
   }
 }
 
+const namespacePrefix = z
+  .string()
+  .min(1)
+  .max(35)
+  .regex(/^[a-zA-Z0-9_.-]+$/);
+
+let containerTagPrefixWarned = false;
+
 const optionsSchema = z.object({
   apiKey,
   captureSubagents: z.boolean().default(false),
   captureHeadless: z.boolean().default(false),
-  containerTagPrefix: z
-    .string()
-    .min(1)
-    .max(35)
-    .regex(/^[a-zA-Z0-9_.-]+$/)
-    .default("eve_agent"),
+  namespacePrefix: namespacePrefix.optional(),
+  containerTagPrefix: namespacePrefix.optional(),
   autoSearch: z
     .object({
       enabled: z.boolean().default(true),
@@ -67,6 +71,8 @@ export interface SupermemoryOptions {
   readonly captureSubagents?: boolean;
   /** Recall and capture in scheduled runs (`session.schedule`); Eve has no other headless session kind. */
   readonly captureHeadless?: boolean;
+  readonly namespacePrefix?: string;
+  /** @deprecated Use `namespacePrefix`. */
   readonly containerTagPrefix?: string;
   readonly autoSearch?: {
     readonly enabled?: boolean;
@@ -88,7 +94,7 @@ export interface SupermemoryConfig {
   readonly apiKey: SupermemoryApiKey;
   readonly captureSubagents: boolean;
   readonly captureHeadless: boolean;
-  readonly containerTagPrefix: string;
+  readonly namespacePrefix: string;
   readonly autoSearch: {
     readonly enabled: boolean;
   };
@@ -106,5 +112,22 @@ export interface SupermemoryConfig {
 }
 
 export function resolveOptions(options: SupermemoryOptions): SupermemoryConfig {
-  return optionsSchema.parse(options);
+  const { containerTagPrefix, namespacePrefix, ...config } = optionsSchema
+    .refine(
+      (parsed) =>
+        parsed.namespacePrefix === undefined ||
+        parsed.containerTagPrefix === undefined ||
+        parsed.namespacePrefix === parsed.containerTagPrefix,
+      {
+        message: "namespacePrefix and containerTagPrefix differ; pass only namespacePrefix.",
+        path: ["namespacePrefix"],
+      },
+    )
+    .parse(options);
+  if (containerTagPrefix !== undefined && !containerTagPrefixWarned) {
+    containerTagPrefixWarned = true;
+    console.warn("[@supermemory/eve] containerTagPrefix is deprecated, use namespacePrefix");
+  }
+
+  return { ...config, namespacePrefix: namespacePrefix ?? containerTagPrefix ?? "eve_agent" };
 }
