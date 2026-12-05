@@ -18,16 +18,17 @@ function isTimeZone(value: string): boolean {
   }
 }
 
+const namespacePrefix = z
+  .string()
+  .min(1)
+  .max(35)
+  .regex(/^[a-zA-Z0-9_:-]+$/);
+
 const optionsSchema = z.object({
   apiKey,
   captureSubagents: z.boolean().default(false),
   captureHeadless: z.boolean().default(false),
-  containerTagPrefix: z
-    .string()
-    .min(1)
-    .max(35)
-    .regex(/^[a-zA-Z0-9_.-]+$/)
-    .default("eve_agent"),
+  namespacePrefix: namespacePrefix.default("eve_agent"),
   autoSearch: z
     .object({
       enabled: z.boolean().default(true),
@@ -67,7 +68,7 @@ export interface SupermemoryOptions {
   readonly captureSubagents?: boolean;
   /** Recall and capture in scheduled runs (`session.schedule`); Eve has no other headless session kind. */
   readonly captureHeadless?: boolean;
-  readonly containerTagPrefix?: string;
+  readonly namespacePrefix?: string;
   readonly autoSearch?: {
     readonly enabled?: boolean;
   };
@@ -88,7 +89,7 @@ export interface SupermemoryConfig {
   readonly apiKey: SupermemoryApiKey;
   readonly captureSubagents: boolean;
   readonly captureHeadless: boolean;
-  readonly containerTagPrefix: string;
+  readonly namespacePrefix: string;
   readonly autoSearch: {
     readonly enabled: boolean;
   };
