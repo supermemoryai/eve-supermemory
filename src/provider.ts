@@ -47,7 +47,7 @@ export function supermemory(options: SupermemoryOptions): MemoryProvider {
   const getClient = createSupermemoryClientFactory(config.apiKey);
   const dependencies = (scopeKey: string): SupermemoryDependencies => ({
     getClient,
-    namespaces: resolveNamespaces(scopeKey, config.containerTagPrefix),
+    namespaces: resolveNamespaces(scopeKey, config.namespacePrefix),
   });
   const recall = async (context: MemoryTurnStartedContext) => {
     if (skipsAutomaticMemory(context.session, config)) return null;

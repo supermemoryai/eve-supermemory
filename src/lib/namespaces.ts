@@ -1,4 +1,4 @@
-const NAMESPACE_PATTERN = /^[a-zA-Z0-9_.-]{1,100}$/;
+const NAMESPACE_PATTERN = /^[a-zA-Z0-9_:-]{1,100}$/;
 
 export interface Namespaces {
   readonly context: string;
